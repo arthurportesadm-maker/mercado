@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lista da Casa</title>
+  <style>
+    :root { --blue:#007aff; --ink:#1d1d1f; --muted:#6e6e73; --line:rgba(60,60,67,.15); --card:rgba(255,255,255,.78); --green:#34c759; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:320px; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif; background:linear-gradient(145deg,#f4f7fc 0%,#edf3ff 42%,#f9f5ff 100%); }
+    body::before, body::after { content:""; position:fixed; border-radius:50%; filter:blur(2px); pointer-events:none; z-index:-1; }
+    body::before { width:35vw; height:35vw; background:rgba(74,144,226,.13); top:-13vw; right:-8vw; }
+    body::after { width:30vw; height:30vw; background:rgba(175,82,222,.10); bottom:-15vw; left:-9vw; }
+    .app { width:min(1160px,calc(100% - 32px)); margin:0 auto; padding:28px 0 54px; }
+    header { display:flex; align-items:center; justify-content:space-between; padding:8px 4px 34px; }
+    .brand { display:flex; gap:11px; align-items:center; font-size:20px; font-weight:700; letter-spacing:-.5px; }
+    .logo { display:grid; place-items:center; width:34px; height:34px; border-radius:11px; color:white; background:linear-gradient(145deg,#0a84ff,#5856d6); box-shadow:0 8px 18px rgba(10,132,255,.25); }
+    .date { color:var(--muted); font-size:14px; }
+    .hero { display:grid; grid-template-columns:1.15fr .85fr; gap:22px; margin-bottom:22px; }
+    .intro, .summary, .list { background:var(--card); border:1px solid rgba(255,255,255,.75); box-shadow:0 20px 55px rgba(34,56,90,.09); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+    .intro { min-height:260px; padding:37px 40px; border-radius:30px; background:linear-gradient(135deg,rgba(255,255,255,.83),rgba(237,244,255,.72)); position:relative; overflow:hidden; }
+    .intro::after { content:""; position:absolute; width:180px; height:180px; right:-43px; top:-43px; background:radial-gradient(circle at 35% 65%,#a6d7ff,#4389ff); opacity:.8; border-radius:50%; }
+    .eyebrow { color:var(--blue); text-transform:uppercase; font-size:12px; font-weight:700; letter-spacing:1.1px; }
+    h1 { font-size:clamp(36px,5vw,54px); line-height:1.02; letter-spacing:-2.7px; margin:12px 0; max-width:590px; }
+    .intro p { margin:0; font-size:17px; line-height:1.45; color:var(--muted); max-width:470px; }
+    .summary { border-radius:30px; padding:29px; display:flex; flex-direction:column; justify-content:space-between; }
+    .summary-top { display:flex; align-items:flex-start; justify-content:space-between; }
+    .summary-label { font-size:15px; color:var(--muted); }
+    .summary-total { font-size:31px; font-weight:700; letter-spacing:-1.4px; margin-top:5px; }
+    .pill { background:rgba(52,199,89,.12); color:#178c39; border-radius:100px; padding:7px 10px; font-size:12px; font-weight:700; }
+    .progress-text { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin:23px 0 10px; }
+    .progress { height:8px; background:rgba(120,120,128,.14); border-radius:99px; overflow:hidden; }
+    .progress > i { display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#34c759,#30d158); transition:width .35s cubic-bezier(.2,.9,.2,1); }
+    .summary-footer { margin-top:21px; font-size:13px; color:var(--muted); }
+    .list { border-radius:30px; overflow:hidden; }
+    .list-head { padding:27px 30px 20px; display:flex; align-items:center; gap:16px; justify-content:space-between; }
+    h2 { font-size:23px; letter-spacing:-.8px; margin:0; }
+    .tools { display:flex; align-items:center; gap:10px; }
+    .search { border:0; outline:0; width:205px; padding:10px 14px 10px 34px; color:var(--ink); border-radius:12px; font:inherit; font-size:14px; background:rgba(118,118,128,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 12px center/15px no-repeat; }
+    button { font:inherit; cursor:pointer; border:0; }
+    .clear { display:none; padding:9px 12px; border-radius:11px; color:var(--blue); background:rgba(0,122,255,.1); font-size:13px; font-weight:600; }
+    .items { border-top:1px solid var(--line); }
+    .item { min-height:72px; padding:13px 30px; display:grid; grid-template-columns:28px 1fr auto; gap:14px; align-items:center; border-bottom:1px solid var(--line); transition:background .2s,opacity .2s; }
+    .item:last-child { border-bottom:0; }
+    .item:hover { background:rgba(0,122,255,.035); }
+    .item.done { opacity:.47; }
+    .check { appearance:none; width:22px; height:22px; border:1.5px solid rgba(60,60,67,.32); border-radius:50%; cursor:pointer; transition:.2s; position:relative; }
+    .check:checked { border-color:var(--blue); background:var(--blue); }
+    .check:checked::after { content:""; position:absolute; width:8px; height:4px; border-left:2px solid white; border-bottom:2px solid white; transform:rotate(-45deg); left:5px; top:6px; }
+    .item-name { font-size:16px; font-weight:550; letter-spacing:-.15px; }
+    .done .item-name { text-decoration:line-through; }
+    .price { color:var(--muted); font-size:14px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .price strong { color:var(--ink); font-weight:650; }
+    .budget { color:#c55008; font-size:11px; font-weight:700; margin-left:6px; padding:4px 6px; background:#fff0e6; border-radius:6px; vertical-align:1px; }
+    .empty { display:none; padding:52px; text-align:center; color:var(--muted); }
+    @media (max-width:720px) { .app { width:min(100% - 22px,600px); padding-top:15px; } header { padding-bottom:22px; } .date { display:none; } .hero { grid-template-columns:1fr; gap:14px; } .intro { min-height:222px; padding:29px 25px; border-radius:24px; } .summary,.list { border-radius:24px; } .summary { min-height:190px; } .list-head { padding:21px 19px 16px; align-items:flex-start; flex-direction:column; } .tools { width:100%; } .search { width:100%; flex:1; } .item { padding:12px 19px; gap:11px; grid-template-columns:25px 1fr auto; } .item-name { font-size:15px; } .price { font-size:12px; text-align:right; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand"><span class="logo">✦</span> Lista da Casa</div>
+      <div class="date" id="today"></div>
+    </header>
+    <section class="hero">
+      <article class="intro"><div class="eyebrow">Planejamento de compras</div><h1>Tudo para uma noite especial.</h1><p>Uma lista organizada, com valores estimados para você comprar com tranquilidade.</p></article>
+      <aside class="summary">
+        <div class="summary-top"><div><div class="summary-label">Total estimado</div><div class="summary-total" id="total">R$ 0–0</div></div><span class="pill" id="saved">0 itens</span></div>
+        <div><div class="progress-text"><span>Progresso da lista</span><span id="progressText">0 de 23</span></div><div class="progress"><i id="bar"></i></div><div class="summary-footer">Marque os itens que já estiverem no carrinho.</div></div>
+      </aside>
+    </section>
+    <section class="list">
+      <div class="list-head"><h2>Produtos</h2><div class="tools"><input class="search" id="search" placeholder="Buscar produto" aria-label="Buscar produto" /><button class="clear" id="clear">Limpar</button></div></div>
+      <div class="items" id="items"></div><div class="empty" id="empty">Nenhum produto encontrado.</div>
+    </section>
+  </main>
+  <script>
+    const products = [
+      ['2 leite condensados',12,14],['1 creme de leite',3,3],['3 maracujás',12,18],['Pão de queijo 1 kg',22,30],['Requeijão',12,18],['Cappuccino',16,20],['Batata frita congelada 1 kg',13,23],['3 a 4 pacotes de Ruffles/Doritos',35,55],['Biscoitos',12,20],['Cachaça (51, Velho Barreiro ou Ypióca)',14,25],['Limão',4,8],['Morango',15,20],['Sprite 2 L',8,10],['Coca-Cola 2 L',10,13],['Muçarela (250 g)',15,20],['Provolone (200 g)',14,20],['Queijo bola (200 g)',18,28],['Brie (150–200 g)',18,30],['Mel',15,25],['Uva verde',12,20],['Amendoim',8,12],['Chá Lipton',8,15],['Espumante/Champanhe (até seu limite)',50,60,true]
+    ].map(([name,min,max,limit], id) => ({id,name,min,max,limit,done:false}));
+    const money = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+    const items = document.querySelector('#items'), search = document.querySelector('#search'), empty = document.querySelector('#empty');
+    function render(){
+      const q = search.value.trim().toLowerCase(); const visible = products.filter(p => p.name.toLowerCase().includes(q));
+      items.innerHTML = visible.map(p => `<label class="item ${p.done?'done':''}"><input class="check" type="checkbox" data-id="${p.id}" ${p.done?'checked':''}><span class="item-name">${p.name}</span><span class="price"><strong>${money(p.min)}–${money(p.max)}</strong>${p.limit?'<span class="budget">limite</span>':''}</span></label>`).join('');
+      empty.style.display = visible.length ? 'none' : 'block'; update();
+    }
+    function update(){
+      const done = products.filter(p=>p.done).length, remaining = products.filter(p=>!p.done); const min=remaining.reduce((s,p)=>s+p.min,0), max=remaining.reduce((s,p)=>s+p.max,0);
+      document.querySelector('#total').textContent = `${money(min)}–${money(max)}`;
+      document.querySelector('#saved').textContent = `${done} ${done===1?'item':'itens'}`;
+      document.querySelector('#progressText').textContent = `${done} de ${products.length}`;
+      document.querySelector('#bar').style.width = `${done/products.length*100}%`;
+      document.querySelector('#clear').style.display = done ? 'block' : 'none';
+    }
+    items.addEventListener('change',e=>{ if(!e.target.matches('.check'))return; products.find(p=>p.id===+e.target.dataset.id).done=e.target.checked; render(); });
+    search.addEventListener('input',render);
+    document.querySelector('#clear').addEventListener('click',()=>{products.forEach(p=>p.done=false);render();});
+    document.querySelector('#today').textContent = new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());
+    render();
+  </script>
+</body>
+</html>
